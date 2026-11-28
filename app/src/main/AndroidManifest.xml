@@ -10,13 +10,8 @@
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
             android:name=".YtDlpMusicActivity"
-            android:exported="true"
-            android:label="ManiaRo Music">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="false"
+            android:label="ManiaRo Music" />
         <activity
             android:name=".MainActivity"
             android:exported="true">

@@ -2,6 +2,7 @@ package ro.maniaro.app
 
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
@@ -35,6 +35,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import java.io.File
 import java.util.concurrent.Executors
 
 class YtDlpMusicActivity : ComponentActivity() {
@@ -54,8 +55,8 @@ class YtDlpMusicActivity : ComponentActivity() {
                 surface = Color(0xFF191B25)
             )) {
                 var input by remember { mutableStateOf("") }
-                var title by remember { mutableStateOf("yt-dlp Music") }
-                var status by remember { mutableStateOf("Lipește un link audio/video pentru a obține fluxul audio.") }
+                var title by remember { mutableStateOf("ManiaRo Music") }
+                var status by remember { mutableStateOf("Introdu un link pentru redare sau descărcare audio.") }
                 var isLoading by remember { mutableStateOf(false) }
                 var showAbout by remember { mutableStateOf(false) }
 
@@ -65,40 +66,40 @@ class YtDlpMusicActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text("ManiaRo Music", style = MaterialTheme.typography.headlineMedium, color = Color.White)
-                        Text("yt-dlp · audio stream", color = Color(0xFF9A9CAA))
+                        Text("yt-dlp · redare și descărcare audio", color = Color(0xFF9A9CAA))
                         OutlinedTextField(
                             value = input,
                             onValueChange = { input = it },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Link") },
+                            label = { Text("URL media") },
                             placeholder = { Text("https://…") },
                             singleLine = true
                         )
                         Button(
                             onClick = {
                                 val target = input.trim()
-                                val uri = runCatching { Uri.parse(target) }.getOrNull()
-                                if (uri == null || uri.scheme !in listOf("http", "https") || uri.host.isNullOrBlank()) {
-                                    status = "Introdu un link web valid."
+                                if (!isHttpUrl(target)) {
+                                    status = "Introdu un URL http/https valid."
                                 } else {
                                     isLoading = true
-                                    status = "Se caută fluxul audio…"
+                                    status = "Se obține fluxul audio…"
                                     worker.execute {
                                         try {
                                             val request = YoutubeDLRequest(target).apply {
                                                 addOption("-f", "bestaudio/best")
+                                                addOption("--no-playlist")
                                             }
                                             val info = YoutubeDL.getInstance().getInfo(request)
-                                            val audioUrl = info.url
-                                            val audioTitle = info.title?.takeIf { it.isNotBlank() } ?: "Audio"
+                                            val streamUrl = info.url
+                                            val streamTitle = info.title?.takeIf { it.isNotBlank() } ?: "Audio"
                                             runOnUiThread {
                                                 isLoading = false
-                                                if (audioUrl.isNullOrBlank()) {
-                                                    status = "Nu s-a găsit un flux audio pentru acest link."
+                                                if (streamUrl.isNullOrBlank()) {
+                                                    status = "Nu s-a găsit fluxul audio."
                                                 } else {
-                                                    title = audioTitle
-                                                    status = "Flux audio pregătit. Apasă Redă pentru a începe."
-                                                    player.setMediaItem(MediaItem.fromUri(audioUrl))
+                                                    title = streamTitle
+                                                    status = "Flux pregătit. Apasă Redă în player."
+                                                    player.setMediaItem(MediaItem.fromUri(streamUrl))
                                                     player.prepare()
                                                 }
                                             }
@@ -115,7 +116,47 @@ class YtDlpMusicActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             if (isLoading) CircularProgressIndicator(modifier = Modifier.height(20.dp), color = Color.White)
-                            else Text("Obține fluxul audio")
+                            else Text("Redă audio")
+                        }
+                        Button(
+                            onClick = {
+                                val target = input.trim()
+                                if (!isHttpUrl(target)) {
+                                    status = "Introdu un URL http/https valid."
+                                } else {
+                                    isLoading = true
+                                    status = "Se descarcă audio în folderul Music/ManiaRo…"
+                                    worker.execute {
+                                        try {
+                                            val musicDir = getExternalFilesDir(Environment.DIRECTORY_MUSIC)
+                                                ?: throw IllegalStateException("Folderul Music nu este disponibil")
+                                            val outputDir = File(musicDir, "ManiaRo").apply { mkdirs() }
+                                            val request = YoutubeDLRequest(target).apply {
+                                                addOption("-f", "bestaudio/best")
+                                                addOption("--no-playlist")
+                                                addOption("-x")
+                                                addOption("--audio-format", "mp3")
+                                                addOption("-o", File(outputDir, "%(title)s.%(ext)s").absolutePath)
+                                            }
+                                            YoutubeDL.getInstance().execute(request, "ManiaRoAudioDownload")
+                                            runOnUiThread {
+                                                isLoading = false
+                                                status = "Descărcare terminată: ${outputDir.absolutePath}"
+                                            }
+                                        } catch (error: Exception) {
+                                            runOnUiThread {
+                                                isLoading = false
+                                                status = error.localizedMessage ?: "Descărcarea nu a reușit."
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            enabled = !isLoading,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            if (isLoading) CircularProgressIndicator(modifier = Modifier.height(20.dp), color = Color.White)
+                            else Text("Descarcă MP3")
                         }
                         Text(status, color = Color(0xFFB7B9C5), style = MaterialTheme.typography.bodyMedium)
                         Text(title, color = Color.White, style = MaterialTheme.typography.titleLarge)
@@ -128,23 +169,21 @@ class YtDlpMusicActivity : ComponentActivity() {
                                         ViewGroup.LayoutParams.MATCH_PARENT
                                     )
                                     useController = true
-                                    this.player = this@YtDlpMusicActivity.player
+                                    player = this@YtDlpMusicActivity.player
                                 }
                             },
                             update = { it.player = player }
                         )
                         Spacer(Modifier.weight(1f))
-                        TextButton(onClick = { showAbout = true }) { Text("Despre yt-dlp și licențe") }
+                        TextButton(onClick = { showAbout = true }) { Text("Despre componente") }
                     }
                 }
 
                 if (showAbout) {
                     AlertDialog(
                         onDismissRequest = { showAbout = false },
-                        title = { Text("Componente open source") },
-                        text = {
-                            Text("ManiaRo folosește yt-dlp prin youtubedl-android. Wrapper: GPL-3.0. yt-dlp: Unlicense. Codul și notificările licențelor sunt disponibile în repository.")
-                        },
+                        title = { Text("Componente") },
+                        text = { Text("yt-dlp prin youtubedl-android · Media3 ExoPlayer") },
                         confirmButton = { TextButton(onClick = { showAbout = false }) { Text("Închide") } }
                     )
                 }
@@ -152,9 +191,9 @@ class YtDlpMusicActivity : ComponentActivity() {
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        if (::player.isInitialized) player.playWhenReady = false
+    private fun isHttpUrl(value: String): Boolean {
+        val uri = runCatching { Uri.parse(value) }.getOrNull() ?: return false
+        return uri.scheme in listOf("http", "https") && !uri.host.isNullOrBlank()
     }
 
     override fun onStop() {

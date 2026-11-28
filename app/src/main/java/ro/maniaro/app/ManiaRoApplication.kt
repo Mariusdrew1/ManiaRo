@@ -2,6 +2,7 @@ package ro.maniaro.app
 
 import android.app.Application
 import android.util.Log
+import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 
@@ -18,10 +19,11 @@ class ManiaRoApplication : Application() {
         super.onCreate()
         try {
             YoutubeDL.getInstance().init(this)
+            FFmpeg.getInstance().init(this)
             ytDlpReady = true
         } catch (error: YoutubeDLException) {
-            ytDlpInitError = error.localizedMessage ?: "yt-dlp initialization failed"
-            Log.e("ManiaRo", "Could not initialize yt-dlp", error)
+            ytDlpInitError = error.localizedMessage ?: "Media tools initialization failed"
+            Log.e("ManiaRo", "Could not initialize media tools", error)
         }
     }
 }
