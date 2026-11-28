@@ -16,9 +16,15 @@ android {
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86' }
     }
 
+    // Keep Java and Kotlin bytecode targets aligned; otherwise Gradle rejects the build.
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+
     buildFeatures { compose true }
     composeOptions { kotlinCompilerExtensionVersion '1.5.15' }
-    kotlinOptions { jvmTarget = '17' }
     packaging { jniLibs { useLegacyPackaging true } }
 }
 
