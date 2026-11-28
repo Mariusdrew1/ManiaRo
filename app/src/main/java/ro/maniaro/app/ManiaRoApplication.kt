@@ -5,25 +5,31 @@ import android.util.Log
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
+import java.util.concurrent.Executors
 
 class ManiaRoApplication : Application() {
     @Volatile
-    var ytDlpReady: Boolean = false
+    var mediaToolsReady: Boolean = false
         private set
 
     @Volatile
-    var ytDlpInitError: String? = null
+    var mediaToolsError: String? = null
         private set
+
+    private val initializer = Executors.newSingleThreadExecutor()
 
     override fun onCreate() {
         super.onCreate()
-        try {
-            YoutubeDL.getInstance().init(this)
-            FFmpeg.getInstance().init(this)
-            ytDlpReady = true
-        } catch (error: YoutubeDLException) {
-            ytDlpInitError = error.localizedMessage ?: "Media tools initialization failed"
-            Log.e("ManiaRo", "Could not initialize media tools", error)
+        // Extracting the bundled Python/FFmpeg runtime is expensive; never block app startup.
+        initializer.execute {
+            try {
+                YoutubeDL.getInstance().init(this)
+                FFmpeg.getInstance().init(this)
+                mediaToolsReady = true
+            } catch (error: YoutubeDLException) {
+                mediaToolsError = error.localizedMessage ?: "Media runtime initialization failed"
+                Log.e("ManiaRo", "Media runtime initialization failed", error)
+            }
         }
     }
 }

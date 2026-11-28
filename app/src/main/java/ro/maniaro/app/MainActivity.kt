@@ -52,23 +52,32 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 var selectedTab by remember { mutableIntStateOf(0) }
-                Column(Modifier.fillMaxSize().padding(top = 12.dp)) {
+                Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Pulse", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
-                        Text("◢", color = Cyan, fontSize = 24.sp, fontWeight = FontWeight.Black)
-                        Text(" Mania", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
-                        Text("Ro", color = Red, fontSize = 26.sp, fontWeight = FontWeight.Black)
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Pulse", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                                Text("◢", color = Cyan, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                                Text(" Mania", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                                Text("Ro", color = Red, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                            }
+                            Text("MEDIA HUB", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
+                        }
                         Spacer(Modifier.weight(1f))
-                        HeaderButton(Icons.Filled.Download, "Descărcări") { openMusic() }
+                        HeaderButton(Icons.Filled.Download, "Muzică") { openMusic() }
                         Spacer(Modifier.width(10.dp))
                         HeaderButton(Icons.Filled.LibraryMusic, "Bibliotecă") { selectedTab = 2 }
                         Spacer(Modifier.width(10.dp))
                         HeaderButton(Icons.Filled.MusicNote, "Muzică") { openMusic() }
                     }
-                    Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth(),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         when (selectedTab) {
                             0 -> EmptySection(Icons.Filled.LocalMovies, "Cinema")
                             1 -> EmptySection(Icons.Filled.BookmarkBorder, "Lista de vizionare")
@@ -116,8 +125,8 @@ private fun HeaderButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
 @androidx.compose.runtime.Composable
 private fun EmptySection(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(icon, contentDescription = null, tint = Muted, modifier = Modifier.size(40.dp))
-        Text(label, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("Secțiune goală", color = Muted, fontSize = 14.sp)
+        Icon(icon, contentDescription = null, tint = Muted, modifier = Modifier.size(42.dp))
+        Text(label, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Text("Pregătim această secțiune", color = Muted, fontSize = 14.sp)
     }
 }
