@@ -19,7 +19,7 @@ import java.io.File
 import java.util.zip.ZipFile
 
 /**
- * Serves http://pulse.local/* resources to the WebView:
+ * Serves resources from the local pulse host to the WebView:
  *  /art/album/{id}      embedded album artwork
  *  /art/video/{id}      video thumbnail
  *  /book/{id}/cover     book cover (first page / epub cover image)
