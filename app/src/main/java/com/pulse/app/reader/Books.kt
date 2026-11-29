@@ -245,7 +245,7 @@ abstract class BookSource(protected val file: File) {
     abstract fun page(index: Int, targetWidth: Int): Bitmap?
     open fun chapters(): List<String> = emptyList()
     open fun chapterHtml(index: Int, bookId: String): String? = null
-    open fun resource(path: String): Pair<ByteArray, String>? = null
+    open fun resource(path: String): Pair<String, ByteArray>? = null
 }
 
 /** Folder of images, ordered naturally. */
@@ -370,6 +370,9 @@ class PdfSource(file: File) : BookSource(file) {
 
 /** EPUB: container.xml -> OPF -> spine; chapters served as sanitized HTML. */
 class EpubSource(file: File) : BookSource(file) {
+    override fun pageCount(): Int = chapters().size
+
+    override fun page(index: Int, targetWidth: Int): Bitmap? = null
     private var parsed = false
     private var opfPath = ""
     private val manifest = LinkedHashMap<String, Pair<String, String>>() // id -> (href, mediaType)
