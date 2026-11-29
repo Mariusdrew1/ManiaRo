@@ -4,7 +4,6 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.pulse.app.engine.Ytdlp
-import com.yausername.youtubedl_android.ffmpeg.FFmpeg
 
 class PulseApplication : Application() {
     override fun onCreate() {
@@ -24,11 +23,9 @@ class PulseApplication : Application() {
                 NotificationManager.IMPORTANCE_LOW
             ).apply { description = "Redare în fundal" }
         )
-        // yt-dlp extracts its bundled Python runtime on first launch (~2s)
+        // yt-dlp extracts its bundled Python runtime on first launch (~2s).
+        // The ffmpeg binary from the :ffmpeg artifact is picked up
+        // automatically for merging and audio extraction.
         Ytdlp.initAsync(this)
-        // ffmpeg enables format merging and audio extraction in downloads
-        Thread {
-            runCatching { FFmpeg.getInstance().init(this) }
-        }.start()
     }
 }
