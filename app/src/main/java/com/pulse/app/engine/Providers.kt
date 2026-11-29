@@ -424,10 +424,12 @@ object Providers {
             if (seg.isEmpty()) continue
             cur = when (cur) {
                 is JSONObject -> cur.opt(seg)
-                is JSONArray ->
+                is JSONArray -> {
+                    val array = cur
                     seg.toIntOrNull()?.let { i ->
-                        if (i >= 0 && i < cur.length()) cur.opt(i) else null
+                        if (i >= 0 && i < array.length()) array.opt(i) else null
                     }
+                }
                 else -> null
             } ?: return null
         }
