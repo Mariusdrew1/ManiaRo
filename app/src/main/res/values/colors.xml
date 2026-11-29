@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pulse_bg">#07080D</color>
+    <color name="pulse_surface">#12141D</color>
+    <color name="pulse_accent">#8B7CFF</color>
+    <color name="pulse_accent_2">#3FE0FF</color>
+    <color name="pulse_text">#F2F4FA</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PULSE</string>
+    <string name="playback_channel">PULSE playback</string>
+    <string name="downloads_channel">PULSE downloads</string>
+    <string name="player_quality">Calitate</string>
+</resources>
