@@ -484,7 +484,7 @@ class EpubSource(file: File) : BookSource(file) {
             "</style></head><body>" + body + "</body></html>"
     }
 
-    override fun resource(path: String): Pair<ByteArray, String>? {
+    override fun resource(path: String): Pair<String, ByteArray>? {
         parse()
         return try {
             ZipFile(file).use { zf ->
